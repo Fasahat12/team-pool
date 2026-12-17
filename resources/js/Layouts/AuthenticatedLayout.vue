@@ -39,6 +39,12 @@ const showingNavigationDropdown = ref(false);
                                 >
                                     Dashboard
                                 </NavLink>
+                                <NavLink
+                                    :href="route('contributions.index')"
+                                    :active="route().current('contributions.index')"
+                                >
+                                    My Contributions
+                                </NavLink>
                             </div>
                         </div>
 
@@ -145,6 +151,13 @@ const showingNavigationDropdown = ref(false);
                             :active="route().current('dashboard')"
                         >
                             Dashboard
+                        </ResponsiveNavLink>
+
+                        <ResponsiveNavLink
+                            :href="route('contributions.index')"
+                            :active="route().current('contributions.index')"
+                        >
+                            My Contributions
                         </ResponsiveNavLink>
                     </div>
 

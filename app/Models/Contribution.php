@@ -17,4 +17,9 @@ class Contribution extends Model
     {
         return $this->belongsTo(Pool::class);
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
