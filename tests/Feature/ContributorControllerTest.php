@@ -42,10 +42,11 @@ class ContributorControllerTest extends TestCase
         $this->actingAs($user)
             ->get(route('contributions.index'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Contributor/Index')
-                ->has('contributions', 1)
-                ->where('contributions.0.amount_cents', 1000)
+            ->assertInertia(
+                fn(Assert $page) => $page
+                    ->component('Contributor/Index')
+                    ->has('contributions', 1)
+                    ->where('contributions.0.amount_cents', 1000)
             );
     }
 
@@ -65,17 +66,37 @@ class ContributorControllerTest extends TestCase
         $this->actingAs($user)
             ->get(route('contributions.index'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Contributor/Index')
-                ->has('contributions', 1)
-                ->has('contributions.0', fn (Assert $item) => $item
-                    ->where('amount_cents', 1000)
-                    ->where('date', $contribution->created_at->toDateString())
-                    ->where('status', 'paid')
-                    ->where('pool_name', 'Team Pool')
-                )
-                ->missing('auth.user.id')
-                ->missing('auth.user.is_admin')
+            ->assertInertia(
+                fn(Assert $page) => $page
+                    ->component('Contributor/Index')
+                    ->has('contributions', 1)
+                    ->has(
+                        'contributions.0',
+                        fn(Assert $item) => $item
+                            ->where('amount_cents', 1000)
+                            ->where('date', $contribution->created_at->toDateString())
+                            ->where('status', 'paid')
+                            ->where('pool_name', 'Team Pool')
+                    )
+                    ->missing('auth.user.id')
+                    ->missing('auth.user.is_admin')
+                    ->missing('auth.user.email')
             );
+    }
+
+    public function test_contributor_cannot_access_another_users_contribution_by_url(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $contribution = $otherUser->contributions()->create([
+            'reference' => 'private_contribution',
+            'amount_cents' => 5000,
+            'status' => 'paid',
+        ]);
+
+        $this->actingAs($user)
+            ->get('/contributions/' . $contribution->id)
+            ->assertNotFound();
     }
 }

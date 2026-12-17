@@ -28,6 +28,12 @@ class TeamPoolSeeder extends Seeder
                 'password' => 'password',
             ]);
 
+            $secondContributor = User::create([
+                'name' => 'Second Contributor',
+                'email' => 'contributor2@example.com',
+                'password' => 'password',
+            ]);
+
             $pool = Pool::create([
                 'name' => 'Demo Team Pool',
             ]);
@@ -57,6 +63,13 @@ class TeamPoolSeeder extends Seeder
                     'amount_cents' => 2000,
                     'status' => 'refunded',
                 ],
+            ]);
+
+            $secondContributor->contributions()->create([
+                'pool_id' => $pool->id,
+                'reference' => 'demo_004',
+                'amount_cents' => 3000,
+                'status' => 'pending',
             ]);
 
             app(AllocationRunService::class)->create($pool->id);

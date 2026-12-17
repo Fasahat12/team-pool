@@ -80,4 +80,38 @@ class AllocationRunControllerTest extends TestCase
             ->assertJsonPath('0.id', $corrected->id)
             ->assertJsonPath('1.id', $original->id);
     }
+
+    public function test_contributor_cannot_create_allocation_run(): void
+    {
+        $user = User::factory()->create();
+
+        $pool = Pool::create(['name' => 'Test Pool']);
+
+        $this->actingAs($user)
+            ->postJson("/pools/{$pool->id}/allocations")
+            ->assertForbidden();
+    }
+
+    public function test_admin_can_create_allocation_run(): void
+    {
+        $admin = User::factory()->create();
+        $admin->is_admin = true;
+        $admin->save();
+
+        $pool = Pool::create(['name' => 'Test Pool']);
+
+        $pool->members()->create([
+            'name' => 'Member A',
+            'weight' => 1,
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson("/pools/{$pool->id}/allocations")
+            ->assertCreated()
+            ->assertJsonPath('total_cents', 0);
+
+        $this->assertDatabaseHas('allocation_runs', [
+            'pool_id' => $pool->id,
+        ]);
+    }
 }

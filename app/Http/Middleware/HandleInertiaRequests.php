@@ -32,11 +32,11 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user()?->only([
-                    'name',
-                    'email',
-                    'email_verified_at',
-                ]),
+                'user' => $request->user()?->only(
+                    $request->routeIs('contributions.index')
+                        ? ['name']
+                        : ['name', 'email', 'email_verified_at']
+                ),
             ],
         ];
     }

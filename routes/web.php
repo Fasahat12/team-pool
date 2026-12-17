@@ -34,6 +34,7 @@ Route::middleware(['auth', 'admin'])
     ->group(function () {
         Route::get('/current', [AllocationRunController::class, 'current']);
         Route::get('/history', [AllocationRunController::class, 'history']);
+        Route::post('/', [AllocationRunController::class, 'store']);
     });
 
 require __DIR__ . '/auth.php';

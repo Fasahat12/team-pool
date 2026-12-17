@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAllocationRunRequest;
 use App\Models\Pool;
+use App\Services\Allocation\AllocationRunService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
+use LogicException;
 
 class AllocationRunController extends Controller
 {
@@ -24,5 +28,29 @@ class AllocationRunController extends Controller
             ->get();
 
         return response()->json($runs);
+    }
+
+    public function store(
+        StoreAllocationRunRequest $request,
+        Pool $pool,
+        AllocationRunService $service
+    ): JsonResponse {
+        $data = $request->validated();
+
+        try {
+            $run = $service->create(
+                $pool->id,
+                isset($data['supersedes_id'])
+                    ? (int) $data['supersedes_id']
+                    : null,
+                $data['reason'] ?? null
+            );
+        } catch (LogicException $exception) {
+            throw ValidationException::withMessages([
+                'allocation' => $exception->getMessage(),
+            ]);
+        }
+
+        return response()->json($run, 201);
     }
 }

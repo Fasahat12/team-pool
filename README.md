@@ -95,3 +95,41 @@ Processes payment success and refund events asynchronously.
 ### Immutable Allocation Runs
 
 Allocation runs contain historical snapshots of member names, weights, allocated
+
+## Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/webhooks/payments` | Valid webhook signature |
+| POST | `/pools/{pool}/allocations` | Admin |
+| GET | `/pools/{pool}/allocations/current` | Admin |
+| GET | `/pools/{pool}/allocations/history` | Admin |
+| GET | `/contributions` | Authenticated user |
+
+To correct an existing allocation run, send `supersedes_id` and `reason` in the allocation creation request.
+
+## Testing
+
+Run the automated test suite:
+
+```bash
+php artisan test
+```
+
+Tests use an in-memory SQLite database configured in `phpunit.xml`, keeping the development database isolated.
+
+The test suite covers:
+
+- Weighted allocation calculations and rounding.
+- Webhook signature verification and input validation.
+- Duplicate webhook events and out-of-order refunds.
+- Allocation run immutability and correction history.
+- Admin authentication and authorization.
+- Contributor ownership and unauthorized access.
+- Inertia page data minimization.
+
+To verify the frontend build:
+
+```bash
+npm run build
+```
