@@ -7,8 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 class Contribution extends Model
 {
     protected $fillable = [
-    'reference',
-    'amount_cents',
-    'status',
+        'pool_id',
+        'reference',
+        'amount_cents',
+        'status',
     ];
+
+    public function pool()
+    {
+        return $this->belongsTo(Pool::class);
+    }
 }
